@@ -6,20 +6,36 @@ from strategy import audit, plan, simulate, risk_table
 from views import cash, chart, metrics, PALETTE
 
 
-def advisor_tab(trades, positions, quotes, dividends, ranges, demo, benchmark):
+def advisor_intro():
     st.subheader("Portfolio Advisor")
-    st.caption("Explore hypothetical allocations. Changes here never modify trades or place orders.")
+    st.write("Check your trade records, see which holdings dominate your portfolio, and test how "
+             "a different allocation would have performed. Adjust the targets below to update the recommendations.")
+    st.caption("These scenarios use historical data. They never change your transactions or place orders.")
+
+
+def advisor_tab(trades, positions, quotes, dividends, ranges, demo, benchmark):
+    advisor_intro()
+    st.markdown("#### Recommendations")
+    summary = st.empty()
+    tips = []
+
+    def show_tips():
+        summary.markdown("\n".join(f"- {tip}" for tip in tips))
+
+    if demo:
+        tips.append("**Try a scenario.** These holdings are fictional. Select your own CSV in Transactions for a personal review.")
     review = audit(trades, quotes, ranges)
     if not demo:
         flags = review["Check"] != "In range"
         if flags.any():
-            st.warning(f"Review {flags.sum()} of {len(review)} trades before relying on the results. "
-                       "Dates or prices could not be matched to regular-session ranges.")
+            tips.append(f"**Verify {flags.sum()} of {len(review)} trades.** Compare the execution price audit "
+                        "with your broker records before relying on the backtest.")
         with st.expander("Execution price audit"):
             st.caption("A missing session uses the next close in simulations. Ranges use Yahoo daily lows and highs with a one-cent tolerance.")
             st.dataframe(review, hide_index=True, width="stretch")
     if quotes.empty or positions.Value.isna().any():
-        st.info("Refresh prices in Transactions to value all open positions.")
+        tips.append("**Refresh prices** in Transactions to value all open positions before reviewing allocations.")
+        show_tips()
         return
     values = positions.set_index("Symbol").Value
     total = values.sum()
@@ -35,7 +51,16 @@ def advisor_tab(trades, positions, quotes, dividends, ranges, demo, benchmark):
         limit = st.slider("Single position review threshold (%)", 5, 100, 20, 5)
         over = active[active > limit/100]
         if not over.empty:
-            st.info("Above your review threshold · " + ", ".join(f"{s} {v:.1%}" for s, v in over.items()))
+            names = ", ".join(f"{s} ({v:.1%})" for s, v in over.head(4).items())
+            if len(over) > 4:
+                names += f" and {len(over)-4} more"
+            tips.append(f"**Review concentration.** Positions above your {limit}% threshold include {names}. "
+                        "Check for overlapping exposure in any funds you own.")
+        else:
+            tips.append(f"**Monitor concentration.** No direct position exceeds your {limit}% threshold. "
+                        "Check underlying fund holdings for overlap.")
+    else:
+        tips.append("**Review past trades.** All positions are closed. Enter a contribution to model a new allocation.")
     with st.expander("Position contributions and concentration", expanded=True):
         st.caption("Dollar gains include realized and unrealized trading results, excluding dividends. Weights are direct holdings only.")
         st.dataframe(table.style.format({"Weight": "{:.1%}", "Shares":"{:,.6g}",
@@ -70,8 +95,16 @@ def advisor_tab(trades, positions, quotes, dividends, ranges, demo, benchmark):
     try:
         orders = plan(values.to_dict(), targets, contribution)
     except ValueError as exc:
+        tips.append(f"**Correct the targets.** They add up to {sum(targets.values()):.2%}. Set them to 100% to resume the simulation.")
+        show_tips()
         st.warning(str(exc))
         return
+    gaps = orders["Change USD"]
+    if gaps.max() >= .01:
+        tips.append(f"**Check the allocation gap.** {gaps.idxmax()} is {cash(gaps.max())} below the selected target. "
+                    "Test how a new contribution changes that gap.")
+    elif total:
+        tips.append("**Review your targets.** Your current holdings already match the selected allocation.")
     st.dataframe(orders.style.format({c:"{:.1%}" if "weight" in c else "${:,.2f}" for c in orders}),
                  width="stretch")
     st.caption("Today's plan starts from open holdings only. Existing cash, taxes and execution costs are excluded.")
@@ -87,12 +120,21 @@ def advisor_tab(trades, positions, quotes, dividends, ranges, demo, benchmark):
     try:
         daily, wealth, opportunity = simulate(trades, quotes, dividends, targets, funds, fee, use_close)
     except ValueError as exc:
+        tips.append("**Check market data.** The backtest is unavailable. Review the message under Strategy backtest.")
+        show_tips()
         st.warning(str(exc))
         return
     stats = risk_table(daily, wealth)
     st.caption(f"{daily.index[0]:%d %b %Y} through {daily.index[-1]:%d %b %Y} · Historical simulation using today's chosen assets. Results are sensitive to hindsight and trade data.")
     edge = stats.at["Trade history", "End USD"] - stats.at["Buy and hold", "End USD"]
-    st.write(f"Trading finished {cash(abs(edge))} {'ahead of' if edge >= 0 else 'behind'} holding all purchases in this simulation.")
+    if abs(edge) >= .01:
+        tips.append(f"**Review sales.** Trading ended {cash(abs(edge))} {'ahead of' if edge > 0 else 'behind'} "
+                    "buy and hold in this simulation. Inspect individual sales under Opportunity cost by transaction.")
+    if funds:
+        gaps_pp = " and ".join(f"{stats.at['Target mix', 'vs '+fund+' (pp)']:+.2f} percentage points vs {fund}" for fund in funds)
+        tips.append(f"**Compare risk and return.** The target mix's simulated return gap was {gaps_pp}"
+                    ". Check maximum drawdowns too.")
+    show_tips()
     view = st.radio("Chart", ["Cumulative return", "Account value", "Drawdown"], horizontal=True)
     growth = (1+daily).cumprod()
     series = {"Cumulative return": growth-1, "Account value": wealth,

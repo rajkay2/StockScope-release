@@ -98,6 +98,11 @@ class PortfolioTests(unittest.TestCase):
         self.assertFalse(app.exception)
         self.assertIn("$1,910.00", [m.value for m in app.metric])
         self.assertIn("Lifetime estimate", [m.label for m in app.metric])
+        def summary():
+            return next(m.value for m in app.tabs[4].markdown if m.value.startswith("- **"))
+        self.assertIn("20% threshold", summary())
+        app.slider[0].set_value(100).run()
+        self.assertIn("No direct position", summary())
         app.radio[2].set_value("Yearly")
         app.radio[0].set_value("Yearly")
         app.radio[1].set_value("Total return").run()

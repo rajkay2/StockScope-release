@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from analytics_engine import calculate
-from advisor import advisor_tab
+from advisor import advisor_tab, advisor_intro
 from benchmarks import BENCHMARKS, compare
 from market import market_data, sample_prices
 from dividends import dividend_tab, sample_dividends
@@ -81,6 +81,8 @@ with tx:
     if not trades:
         st.info("Choose Demo to explore all five tabs with fictional data.")
 if not trades:
+    with advisor:
+        advisor_intro()
     for tab in (perf, life, income, advisor):
         with tab:
             st.info("Upload a CSV or choose Demo in Transactions.")
