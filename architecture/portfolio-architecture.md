@@ -4,7 +4,7 @@ Streamlit runs locally with Python 3.12 and uv. Preview filters affect only the 
 
 ```mermaid
 flowchart TB
-    subgraph intake["1 · Transactions — Streamlit / app.py"]
+    subgraph intake["2 · Transactions — Streamlit / app.py"]
         CSV["Broker CSV"] --> Parse["transactions.py<br/>Parse and validate with Pydantic"]
         Demo["Demo trades"] --> Parse
         Parse --> Trades["Validated trades<br/>Duplicate check and preview"]
@@ -26,7 +26,7 @@ flowchart TB
     Engine["analytics_engine.py · Pandas<br/>Replay FIFO lots and fees<br/>Calculate positions, valuations and returns"]
 
     subgraph results["Streamlit and Plotly"]
-        Performance["2 · Portfolio performance<br/>Allocation and ticker gains<br/>Monthly or yearly return bars"]
+        Performance["1 · Portfolio performance<br/>Allocation and ticker gains<br/>Monthly or yearly return bars"]
         Lifetime["3 · Lifetime analytics<br/>Investments, sales, proceeds and gains<br/>Value and return trends, TWR and XIRR"]
         Income["4 · Dividend income<br/>Estimated ex-date income"]
         Advisor["5 · Portfolio Advisor<br/>Audit, target weights and backtests"]

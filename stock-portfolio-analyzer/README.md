@@ -15,14 +15,14 @@ uv run --locked streamlit run app.py
 
 Open [StockScope at 127.0.0.1:8501](http://127.0.0.1:8501). Leave the terminal running while you use the app. Press **Ctrl+C** in that terminal to stop it.
 
-**For a first look**, select **Transactions → Demo**. This loads fictional trades, interpolated prices and sample dividends without contacting Yahoo Finance. Switch to **Project1 CSV** or **Upload CSV** to use market data and benchmark comparisons.
+**For a first look**, select **Explore demo holdings** on the first tab. This loads fictional trades, interpolated prices and sample dividends without contacting Yahoo Finance. Switch to **Project1 CSV** or **Upload CSV** to use market data and benchmark comparisons.
 
 ## What each tab does
 
 | Tab | What you can do |
 | --- | --- |
+| **Portfolio performance** | See the holdings count and total value inside a donut chart with allocation by ticker or sector, inspect each stock’s gains and losses, and compare monthly, yearly and cumulative price returns with QQQ and the S&P 500. Download daily cumulative returns. |
 | **Transactions** | Choose a data source, check duplicate warnings, filter the preview by ticker or action, refresh market data and optionally save an upload. Preview filters leave the analysis unchanged. |
-| **Portfolio performance** | View allocation by ticker or sector, inspect each stock’s gains and losses, and compare monthly, yearly and cumulative price returns with QQQ and the S&P 500. Download daily cumulative returns. |
 | **Lifetime analytics** | Review purchases, gross sales, net proceeds, realized gains and total gains. Switch the trend chart between portfolio value, cumulative return and gains. Download monthly history. |
 | **Dividend income** | See estimated lifetime and year-to-date gross dividends, monthly or yearly income by ticker, and the shares eligible for each distribution. Download the dividend history. |
 | **Portfolio Advisor** | Audit trade prices, review concentration, model a new contribution, edit target weights and backtest trading decisions. Download the allocation plan and transaction-level comparisons. |

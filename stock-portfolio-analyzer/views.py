@@ -52,15 +52,32 @@ def benchmark_chart(daily):
         st.download_button("Download cumulative returns", cumulative.to_csv().encode(), "benchmark-returns.csv")
 
 
+def holdings_circle(active, group, weight):
+    weights = active.groupby(group)[weight].sum().sort_values(ascending=False)
+    count = len(active)
+    label = "holding" if count == 1 else "holdings"
+    basis = "Cost basis" if weight == "Basis" else "Market value"
+    fig = go.Figure(go.Pie(
+        labels=weights.index.tolist(), values=weights.tolist(), hole=.66, sort=False,
+        marker=dict(colors=PALETTE, line=dict(color="white", width=2)),
+        texttemplate="%{label}<br>%{percent:.1%}", textposition="inside",
+        insidetextorientation="horizontal", textfont_size=13,
+        hovertemplate="<b>%{label}</b><br>"+basis+" · $%{value:,.2f}<br>%{percent:.1%} of total<extra></extra>"))
+    fig.update_layout(uniformtext=dict(minsize=11, mode="hide"), legend_itemclick=False,
+                      legend_itemdoubleclick=False)
+    fig.add_annotation(x=.5, y=.5, xref="paper", yref="paper", xanchor="center", yanchor="middle",
+                       text=f"{count} {label}<br><b>{cash(weights.sum())}</b><br>{basis}",
+                       showarrow=False, font_size=14)
+    return fig
+
+
 def performance(h, positions, demo, comparison):
     last = h.iloc[-1]
     metrics([("Holdings value", cash(last.Value)), ("Open cost basis", cash(last.Basis)),
              ("Unrealized gain / loss", cash(last.Value-last.Basis))])
-    if comparison is not None:
-        benchmark_chart(comparison)
-    left, right = st.columns([2, 3], gap="large")
+    left, right = st.columns([1, 1], gap="large")
     with left:
-        st.subheader("Allocation")
+        st.subheader("Holdings summary")
         active = positions[positions.Shares > 1e-9].copy()
         weight = "Basis" if pd.isna(last.Value) else "Value"
         if active.empty:
@@ -71,13 +88,7 @@ def performance(h, positions, demo, comparison):
                 with st.spinner("Looking up sectors…"):
                     active["Sector"] = active.Symbol.map(sector)
                 group = "Sector"
-            weights = active.groupby(group)[weight].sum().sort_values(ascending=False)
-            fig = go.Figure(go.Pie(labels=weights.index, values=weights.values, hole=.65,
-                                   marker=dict(colors=PALETTE), textinfo="percent",
-                                   hovertemplate="%{label}<br>$%{value:,.2f}<extra></extra>"))
-            fig.add_annotation(text="Cost basis" if weight=="Basis" else "Market value",
-                               showarrow=False, font_size=14)
-            chart(fig)
+            chart(holdings_circle(active, group, weight), 370)
     with right:
         st.subheader("Historical returns")
         period = st.radio("Period", ["Monthly", "Yearly"], horizontal=True, label_visibility="collapsed")
@@ -98,6 +109,8 @@ def performance(h, positions, demo, comparison):
             fig.update_xaxes(type="category")
             chart(fig, 300)
     st.caption("Daily price returns compound within each period. Purchases enter at the start of the day and net sales leave at the end. First and last periods may be partial.")
+    if comparison is not None:
+        benchmark_chart(comparison)
     st.subheader("Performance by ticker")
     table = positions.copy()
     table["Gain / loss"] = table.Realized + table.Unrealized

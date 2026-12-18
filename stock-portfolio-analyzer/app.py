@@ -22,14 +22,14 @@ st.markdown("""<style>
 st.title("StockScope")
 st.caption("PORTFOLIO ANALYTICS   /   USD   /   FIFO")
 status = st.container()
-tx, perf, life, income, advisor = st.tabs(["Transactions", "Portfolio performance", "Lifetime analytics", "Dividend income", "Portfolio Advisor"])
+perf, tx, life, income, advisor = st.tabs(["Portfolio performance", "Transactions", "Lifetime analytics", "Dividend income", "Portfolio Advisor"])
 with tx:
     project_csv = DATA.parents[1] / "Project1" / "Sample Data.csv"
     sources = ["Upload CSV", "Demo", "Saved locally"]
     if project_csv.is_file():
         sources.append("Project1 CSV")
     source = st.segmented_control("Transaction source", sources,
-                                  default="Upload CSV", selection_mode="single")
+                                  default="Upload CSV", selection_mode="single", key="trade_source")
     sample = (DATA / "sample.csv").read_bytes()
     demo = source == "Demo"
     trades = []
@@ -83,7 +83,11 @@ with tx:
 if not trades:
     with advisor:
         advisor_intro()
-    for tab in (perf, life, income, advisor):
+    with perf:
+        st.subheader("Holdings summary")
+        st.write("Open Transactions to upload a CSV or select a portfolio, then return here to see your holdings and returns.")
+        st.button("Explore demo holdings", on_click=lambda: st.session_state.update(trade_source="Demo"))
+    for tab in (life, income, advisor):
         with tab:
             st.info("Upload a CSV or choose Demo in Transactions.")
     st.stop()
