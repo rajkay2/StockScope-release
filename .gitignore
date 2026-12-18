@@ -1,0 +1,12 @@
+.env
+.env.*
+*.sqlite*
+*.db
+*.csv
+!stock-portfolio-analyzer/data/sample.csv
+!stock-portfolio-analyzer/data/sample-prices.csv
+Project1/
+.venv/
+__pycache__/
+.streamlit/secrets.toml
+*.zip
