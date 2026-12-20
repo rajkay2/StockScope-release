@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 336" width="880" height="336" role="img" aria-labelledby="title">
+  <title id="title">StockScope fictional portfolio on July 31, 2025</title>
+  <rect width="880" height="336" rx="16" fill="#f1f6fa"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#183747" font-size="17">
+    <text x="32" y="39" font-size="22" font-weight="700">StockScope</text>
+    <text x="848" y="39" text-anchor="end">Demo portfolio · July 31, 2025</text>
+    <text x="32" y="86">Holdings value</text>
+    <text x="32" y="124" font-size="32" font-weight="700" fill="#183747">$10,915.00</text>
+    <text x="313" y="86">Open cost basis</text>
+    <text x="313" y="124" font-size="32" font-weight="700" fill="#183747">$9,327.97</text>
+    <text x="594" y="86">Unrealized gain</text>
+    <text x="594" y="124" font-size="32" font-weight="700" fill="#087b69">+$1,587.03</text>
+    <path d="M32 150H848" stroke="#c7d6df"/>
+    <g transform="translate(32 183)">
+      <text font-weight="600" y="6">AAA</text>
+      <rect x="63" y="-9" width="550.0" height="18" rx="4" fill="#087b69"/>
+      <text x="705" y="6" text-anchor="end">45.4%</text>
+      <text x="816" y="6" text-anchor="end" font-weight="600">$4,960</text>
+    </g>
+    <g transform="translate(32 222)">
+      <text font-weight="600" y="6">BBB</text>
+      <rect x="63" y="-9" width="312.7" height="18" rx="4" fill="#425fc2"/>
+      <text x="705" y="6" text-anchor="end">25.8%</text>
+      <text x="816" y="6" text-anchor="end" font-weight="600">$2,820</text>
+    </g>
+    <g transform="translate(32 261)">
+      <text font-weight="600" y="6">CCC</text>
+      <rect x="63" y="-9" width="232.9" height="18" rx="4" fill="#da8a20"/>
+      <text x="705" y="6" text-anchor="end">19.2%</text>
+      <text x="816" y="6" text-anchor="end" font-weight="600">$2,100</text>
+    </g>
+    <g transform="translate(32 300)">
+      <text font-weight="600" y="6">DDD</text>
+      <rect x="63" y="-9" width="114.8" height="18" rx="4" fill="#8b57b9"/>
+      <text x="705" y="6" text-anchor="end">9.5%</text>
+      <text x="816" y="6" text-anchor="end" font-weight="600">$1,035</text>
+    </g>
+  </g>
+</svg>
